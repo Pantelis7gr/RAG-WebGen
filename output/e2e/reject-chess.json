@@ -1,0 +1,53 @@
+{
+  "model": "qwen3:4b",
+  "retrieved_ids": [
+    "widget_task_manager",
+    "widget_stock_order",
+    "marketing_banners_1",
+    "marketing_headers_1",
+    "application_accordions_1",
+    "widget_login_form",
+    "application_side_menu_1",
+    "marketing_feature_grids_1",
+    "marketing_footers_1"
+  ],
+  "retrieval_scores": {
+    "widget_task_manager": 0.629,
+    "widget_stock_order": 0.62,
+    "marketing_banners_1": 0.589,
+    "marketing_headers_1": 0.567,
+    "application_accordions_1": 0.558,
+    "widget_login_form": 0.551,
+    "application_side_menu_1": 0.504,
+    "marketing_feature_grids_1": 0.53,
+    "marketing_footers_1": 0.539
+  },
+  "reference_blueprints": [
+    "bp_task_manager_dashboard",
+    "bp_product_landing"
+  ],
+  "retrieval_sec": 0.0847,
+  "planned_ids": [],
+  "requirements": [
+    {
+      "feature": "multiplayer chess game",
+      "core": true,
+      "covered_by": "none"
+    },
+    {
+      "feature": "real-time opponent matching",
+      "core": true,
+      "covered_by": "none"
+    },
+    {
+      "feature": "animated board",
+      "core": true,
+      "covered_by": "none"
+    }
+  ],
+  "status": "unsupported",
+  "reason": "The user wants a multiplayer chess game with real-time matching and animation, but none of the candidate components support game functionality, real-time data, ",
+  "elapsed_sec": 11.54,
+  "output_tokens": 143,
+  "wall_sec": 11.5
+}

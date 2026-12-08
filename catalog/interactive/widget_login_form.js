@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     msgEl.classList.remove('text-red-600', 'text-green-600', 'text-gray-600');
 
-    if (!email || !email.includes('@')) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       msgEl.textContent = 'Please enter a valid email address.';
       msgEl.classList.add('text-red-600');
       emailInput.focus();

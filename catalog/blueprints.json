@@ -1,0 +1,44 @@
+[
+  {
+    "id": "bp_task_manager_dashboard",
+    "page_type": "dashboard",
+    "intent": "A task manager app for creating, searching, editing, deleting, completing, and tracking work items.",
+    "description": "Complete task management dashboard with a sidebar application shell and an interactive task board supporting task CRUD, status and category filters, search, local storage, and progress.",
+    "components": ["application_side_menu_1", "widget_task_manager"]
+  },
+  {
+    "id": "bp_kpi_admin_dashboard",
+    "page_type": "dashboard",
+    "intent": "An administrative dashboard for operational metrics and record review.",
+    "description": "KPI and administration dashboard with sidebar navigation, metric summary cards, and a structured records table.",
+    "components": ["application_side_menu_1", "application_stats_1", "application_tables_1"]
+  },
+  {
+    "id": "bp_product_landing",
+    "page_type": "landing",
+    "intent": "A product marketing page that introduces a product and presents its benefits and ordering action.",
+    "description": "Product landing page with responsive navigation, a hero banner, feature cards, an interactive stock order widget, and a closing footer.",
+    "components": ["marketing_headers_1", "marketing_banners_1", "marketing_feature_grids_1", "widget_stock_order", "marketing_footers_1"]
+  },
+  {
+    "id": "bp_newsletter_landing",
+    "page_type": "landing",
+    "intent": "A marketing website that introduces a service and collects newsletter or waitlist signups.",
+    "description": "Lead-generation landing page with a navigation header, hero, feature benefits, email signup form, and footer.",
+    "components": ["marketing_headers_1", "marketing_banners_1", "marketing_feature_grids_1", "marketing_newsletter_signup_1", "marketing_footers_1"]
+  },
+  {
+    "id": "bp_login_landing",
+    "page_type": "landing",
+    "intent": "A simple website with a login or sign-in form.",
+    "description": "Sign-in page with responsive site navigation, a concise introductory banner, an interactive login form, and footer.",
+    "components": ["marketing_headers_1", "marketing_banners_1", "widget_login_form", "marketing_footers_1"]
+  },
+  {
+    "id": "bp_faq_landing",
+    "page_type": "landing",
+    "intent": "A product or service information page that answers common questions.",
+    "description": "Informational landing page with navigation, a hero banner, product benefit cards, an FAQ accordion, and footer.",
+    "components": ["marketing_headers_1", "marketing_banners_1", "marketing_feature_grids_1", "application_accordions_1", "marketing_footers_1"]
+  }
+]

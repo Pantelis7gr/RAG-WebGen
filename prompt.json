@@ -1,5 +1,11 @@
 [
   {
+    "website_name": "My Portfolio",
+    "html": "Create a personal portfolio that says basic info about me, i like to play football, 3d printing, and codding. I am the creator of the famous website called Overwatch Stats",
+    "style": "Use a clean and modern design with a light background, clear typography, and a consistent color palette. Include sections for About Me, Projects, and Contact. Use responsive design principles to ensure the portfolio looks good on all devices.",
+    "js": ""
+  },
+  {
     "website_name": "Valkyrie Robotics",
     "html": "Build a landing page for \"Valkyrie Robotics\", an autonomous deep-sea inspection platform.\n\nInclude:\n1. A top navigation header with the brand name \"Valkyrie Robotics\" and links for Platform, Telemetry, and Fleet.\n2. A left-aligned hero section with a bold headline about autonomous subsea mapping, a concise subheading, a primary button \"Request Demo\", and a secondary button \"Read Whitepaper\".\n3. A 3-card feature grid highlighting:\n- \"Acoustic Mesh Comms\": Zero-latency underwater swarm coordination.\n- \"Edge SLAM Navigation\": Real-time 3D sonar terrain reconstruction without GPS.\n- \"Titanium Hull Rating\": Rated for continuous operation at 6,000 meters depth.\n4. A developer waitlist / newsletter signup section for early SDK access.\n5. A clean footer with copyright text for Valkyrie Robotics.",
     "style": "Sleek dark-mode aesthetic with a dark background, crisp contrast, and a rose accent color throughout. Keep all copy punchy, technical, and strictly plain text.",

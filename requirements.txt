@@ -1,0 +1,5 @@
+chromadb
+ollama
+jsonschema
+# browser verification (tests/): pinned to the Chromium build Playwright 1.65.1 ships
+playwright==1.65.1

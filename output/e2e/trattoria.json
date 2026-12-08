@@ -1,0 +1,60 @@
+{
+  "model": "qwen3:4b",
+  "retrieved_ids": [
+    "marketing_banners_1",
+    "marketing_headers_1",
+    "marketing_footers_1",
+    "marketing_newsletter_signup_1",
+    "application_accordions_1",
+    "marketing_feature_grids_1"
+  ],
+  "retrieval_scores": {
+    "marketing_banners_1": 0.629,
+    "marketing_headers_1": 0.627,
+    "marketing_footers_1": 0.595,
+    "marketing_newsletter_signup_1": 0.574,
+    "application_accordions_1": 0.572,
+    "marketing_feature_grids_1": 0.571
+  },
+  "reference_blueprints": [
+    "bp_newsletter_landing",
+    "bp_faq_landing"
+  ],
+  "retrieval_sec": 0.0964,
+  "planned_ids": [
+    "marketing_headers_1",
+    "marketing_banners_1",
+    "marketing_feature_grids_1",
+    "application_accordions_1",
+    "marketing_newsletter_signup_1",
+    "marketing_footers_1"
+  ],
+  "requirements": [
+    {
+      "feature": "hero section with large headline containing one highlighted phrase, supporting a",
+      "core": true,
+      "covered_by": "marketing_banners_1"
+    },
+    {
+      "feature": "three signature dishes presented as concise cards under a section heading and an",
+      "core": true,
+      "covered_by": "marketing_feature_grids_1"
+    },
+    {
+      "feature": "FAQ about reservations and allergies",
+      "core": true,
+      "covered_by": "application_accordions_1"
+    },
+    {
+      "feature": "newsletter signup for weekly specials",
+      "core": true,
+      "covered_by": "marketing_newsletter_signup_1"
+    }
+  ],
+  "status": "ok",
+  "page_type": "landing",
+  "rationale": "The request specifies a family restaurant website with a hero section, three signature dishes (feature grid), FAQ about reservations and allergies (accordions), and a newsletter signup for weeklys. A ",
+  "elapsed_sec": 109.01,
+  "output_tokens": 1012,
+  "wall_sec": 109.1
+}

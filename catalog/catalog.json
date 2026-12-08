@@ -2,18 +2,57 @@
   {
     "id": "application_stats_1",
     "category": "stats",
+    "role": "body",
+    "page_types": [
+      "dashboard"
+    ],
     "type": "repeater",
     "item_template": "application_stat_item.html",
     "min_items": 2,
     "max_items": 8,
-    "tags": ["kpi", "metrics", "trend-cards", "dashboard"],
+    "tags": [
+      "kpi",
+      "metrics",
+      "trend-cards",
+      "dashboard"
+    ],
+    "description": "A dashboard KPI summary grid: a responsive row of metric cards, each with a label, headline value, percentage change, comparison period and an up/down trend indicator. Suited to performance, revenue, usage, inventory or status summaries on an admin or analytics dashboard.",
+    "not_supported": "No charts, graphs or live data feeds; values are static sample numbers.",
+    "companions": [
+      "application_side_menu_1"
+    ],
     "slots": [],
-    "item_slots": ["LABEL", "VALUE", "CHANGE", "PERIOD", "TREND"]
+    "item_slots": [
+      "LABEL",
+      "VALUE",
+      "CHANGE",
+      "PERIOD",
+      "TREND"
+    ],
+    "slot_hints": {
+      "LABEL": "Short metric name relevant to the user's domain",
+      "VALUE": "Plausible number or amount for that metric",
+      "CHANGE": "Percentage change such as 12.5%",
+      "PERIOD": "Comparison period such as vs last month"
+    }
   },
   {
     "id": "application_tables_1",
     "category": "tables",
-    "tags": ["data-table", "records", "dashboard"],
+    "role": "body",
+    "page_types": [
+      "dashboard"
+    ],
+    "tags": [
+      "data-table",
+      "records",
+      "dashboard"
+    ],
+    "description": "A read-only data table with four columns and five populated rows for reviewing records on a dashboard, such as orders, inventory items, users, invoices, bookings or listings.",
+    "not_supported": "No sorting, searching, pagination, inline editing or row actions.",
+    "companions": [
+      "application_side_menu_1"
+    ],
     "slots": [
       "COL_1_HEADER",
       "COL_2_HEADER",
@@ -39,12 +78,28 @@
       "ROW_5_COL_2",
       "ROW_5_COL_3",
       "ROW_5_COL_4"
-    ]
+    ],
+    "slot_hints": {
+      "COL_*_HEADER": "Short column heading for the records being listed",
+      "ROW_*_COL_1": "Record name or identifier",
+      "ROW_*_COL_*": "Realistic cell value matching its column heading (status, date, amount, owner, ...)"
+    }
   },
   {
     "id": "application_side_menu_1",
     "category": "side-menu",
-    "tags": ["sidebar", "dashboard-nav", "user-profile"],
+    "role": "sidebar",
+    "page_types": [
+      "dashboard"
+    ],
+    "tags": [
+      "sidebar",
+      "dashboard-nav",
+      "user-profile"
+    ],
+    "description": "The dashboard application shell: a left sidebar with brand name, grouped navigation links and a signed-in user profile. Every dashboard-type page is framed by it.",
+    "not_supported": "Navigation only scrolls to sections of the same page.",
+    "companions": [],
     "slots": [
       "BRAND_NAME",
       "NAV_1",
@@ -59,18 +114,66 @@
       "GROUP_2_ITEM_3",
       "USER_NAME",
       "USER_EMAIL"
-    ]
+    ],
+    "slot_hints": {
+      "BRAND_NAME": "Product or workspace name",
+      "NAV_*": "Short navigation label naming a section or topic of this page (see page outline), such as an area of the product; never a button or form-control word like Add, Edit or Filter; empty string if unused",
+      "GROUP_1_TITLE": "Name of a navigation group",
+      "GROUP_2_TITLE": "Name of a second navigation group, or empty string to omit that group",
+      "GROUP_*_ITEM_*": "Short link label for a topic or view in the group; not an action button",
+      "USER_NAME": "Realistic full person name",
+      "USER_EMAIL": "Realistic email address for that person"
+    }
   },
   {
     "id": "application_accordions_1",
     "category": "accordions",
-    "tags": ["accordion", "faq", "collapsible"],
-    "slots": ["Q1", "A1", "Q2", "A2", "Q3", "A3"]
+    "role": "body",
+    "page_types": [
+      "landing",
+      "dashboard"
+    ],
+    "tags": [
+      "accordion",
+      "faq",
+      "collapsible"
+    ],
+    "description": "An FAQ section with three expandable question-and-answer rows that explain product details, policies, pricing, setup or common support topics.",
+    "not_supported": "Exactly three question-and-answer pairs; no search or categories.",
+    "companions": [
+      "marketing_headers_1",
+      "marketing_footers_1"
+    ],
+    "slots": [
+      "Q1",
+      "A1",
+      "Q2",
+      "A2",
+      "Q3",
+      "A3"
+    ],
+    "slot_hints": {
+      "Q*": "A question visitors would realistically ask about the user's product or service",
+      "A*": "A concise, helpful one- or two-sentence answer to the question above it"
+    }
   },
   {
     "id": "marketing_headers_1",
     "category": "headers",
-    "tags": ["navbar", "top-header", "dual-cta"],
+    "role": "header",
+    "page_types": [
+      "landing"
+    ],
+    "tags": [
+      "navbar",
+      "top-header",
+      "dual-cta"
+    ],
+    "description": "A responsive website header with brand identity, up to six primary navigation links, a mobile hamburger menu and two prominent call-to-action buttons. It frames landing and marketing pages.",
+    "not_supported": "No dropdown mega-menus or search box.",
+    "companions": [
+      "marketing_footers_1"
+    ],
     "js": "header_runtime.js",
     "slots": [
       "BRAND_NAME",
@@ -82,12 +185,32 @@
       "NAV_6",
       "CTA_PRIMARY",
       "CTA_SECONDARY"
-    ]
+    ],
+    "slot_hints": {
+      "BRAND_NAME": "Brand name exactly as written by the user",
+      "NAV_*": "Short (1-2 word) label naming a section of this page, in page order (see page outline); use names the user gave if any; empty string if unused",
+      "CTA_PRIMARY": "Short action label for the main button",
+      "CTA_SECONDARY": "Short action label for the secondary button"
+    }
   },
   {
     "id": "marketing_banners_1",
     "category": "banners",
-    "tags": ["hero", "left-aligned", "dual-cta"],
+    "role": "body",
+    "page_types": [
+      "landing"
+    ],
+    "tags": [
+      "hero",
+      "left-aligned",
+      "dual-cta"
+    ],
+    "description": "A landing-page hero section with a large headline containing one highlighted phrase, a supporting subheading and two call-to-action buttons. Introduces a product, brand, service, event or organisation.",
+    "not_supported": "No hero image, video or carousel.",
+    "companions": [
+      "marketing_headers_1",
+      "marketing_footers_1"
+    ],
     "slots": [
       "HEADLINE_START",
       "HEADLINE_HIGHLIGHT",
@@ -95,12 +218,35 @@
       "SUBHEADING",
       "CTA_PRIMARY",
       "CTA_SECONDARY"
-    ]
+    ],
+    "slot_hints": {
+      "HEADLINE_START": "First words of the headline (2-5 words)",
+      "HEADLINE_HIGHLIGHT": "Highlighted key phrase that continues the headline (2-4 words)",
+      "HEADLINE_END": "Closing words of the headline; may be empty",
+      "SUBHEADING": "One sentence value proposition",
+      "CTA_PRIMARY": "Main button label",
+      "CTA_SECONDARY": "Secondary button label"
+    }
   },
   {
     "id": "marketing_feature_grids_1",
     "category": "feature-grids",
-    "tags": ["3-columns", "features", "cards", "benefits"],
+    "role": "body",
+    "page_types": [
+      "landing"
+    ],
+    "tags": [
+      "3-columns",
+      "features",
+      "cards",
+      "benefits"
+    ],
+    "description": "A three-column section presenting product features, services, benefits or highlights as concise cards under a section heading and introductory sentence.",
+    "not_supported": "Always exactly three cards; no images, prices or links on cards.",
+    "companions": [
+      "marketing_headers_1",
+      "marketing_footers_1"
+    ],
     "slots": [
       "SECTION_TITLE",
       "SECTION_SUBTITLE",
@@ -110,33 +256,164 @@
       "FEATURE_2_DESC",
       "FEATURE_3_TITLE",
       "FEATURE_3_DESC"
-    ]
+    ],
+    "slot_hints": {
+      "SECTION_TITLE": "Section heading about the offering (not the page request)",
+      "SECTION_SUBTITLE": "One introductory sentence",
+      "FEATURE_*_TITLE": "Short feature name (use user-provided names when given)",
+      "FEATURE_*_DESC": "One sentence describing the feature (use user-provided wording when given)"
+    }
   },
   {
     "id": "marketing_newsletter_signup_1",
     "category": "newsletter-signup",
-    "tags": ["newsletter", "email-capture", "waitlist"],
+    "role": "body",
+    "page_types": [
+      "landing"
+    ],
+    "tags": [
+      "newsletter",
+      "email-capture",
+      "waitlist"
+    ],
+    "description": "An email capture section for a newsletter, waitlist, early-access or updates signup, with heading, supporting text, an email input that validates the address and a submit button that shows a confirmation message.",
+    "not_supported": "Client-side confirmation only; nothing is actually sent or stored.",
+    "companions": [
+      "marketing_headers_1",
+      "marketing_footers_1"
+    ],
     "js": "newsletter_runtime.js",
-    "slots": ["HEADING", "SUBHEADING", "INPUT_PLACEHOLDER", "CTA_TEXT"]
+    "slots": [
+      "HEADING",
+      "SUBHEADING",
+      "INPUT_PLACEHOLDER",
+      "CTA_TEXT"
+    ],
+    "slot_hints": {
+      "HEADING": "Signup heading",
+      "SUBHEADING": "One sentence on what subscribers get",
+      "INPUT_PLACEHOLDER": "Placeholder text for the email field",
+      "CTA_TEXT": "Submit button label"
+    }
   },
   {
     "id": "marketing_footers_1",
     "category": "footers",
-    "tags": ["footer", "brand-copyright"],
-    "slots": ["BRAND_NAME", "COPYRIGHT_TEXT"]
+    "role": "footer",
+    "page_types": [
+      "landing"
+    ],
+    "tags": [
+      "footer",
+      "brand-copyright"
+    ],
+    "description": "A site footer with brand attribution and copyright text that closes a complete landing page.",
+    "not_supported": "Brand and copyright line only; no link columns or contact details.",
+    "companions": [
+      "marketing_headers_1"
+    ],
+    "slots": [
+      "BRAND_NAME",
+      "COPYRIGHT_TEXT"
+    ],
+    "slot_hints": {
+      "BRAND_NAME": "Brand name exactly as written by the user",
+      "COPYRIGHT_TEXT": "Copyright line such as '© 2026 Brand. All rights reserved.'"
+    }
   },
   {
     "id": "widget_stock_order",
     "category": "interactive",
-    "tags": ["inventory", "stock-counter", "order-button", "product-box"],
+    "role": "body",
+    "page_types": [
+      "landing"
+    ],
+    "tags": [
+      "inventory",
+      "stock-counter",
+      "order-button",
+      "product-box"
+    ],
+    "description": "An interactive limited-quantity order widget: it shows the available units of an item, and every click on the order button reduces the stock by one, updates a status message and disables the button at zero. Suited to products, tickets, seats, drops or any counted inventory.",
+    "not_supported": "No payment, shopping cart, product gallery, variants or checkout.",
+    "companions": [
+      "marketing_headers_1",
+      "marketing_footers_1"
+    ],
     "js": "widget_stock_order.js",
-    "slots": ["COUNTER_LABEL", "INITIAL_COUNT", "BTN_TEXT"]
+    "slots": [
+      "COUNTER_LABEL",
+      "INITIAL_COUNT",
+      "BTN_TEXT"
+    ],
+    "slot_hints": {
+      "COUNTER_LABEL": "Label before the number, such as 'Units in stock:'",
+      "INITIAL_COUNT": "Starting number, digits only",
+      "BTN_TEXT": "Order button label"
+    }
+  },
+  {
+    "id": "widget_login_form",
+    "category": "interactive",
+    "role": "body",
+    "page_types": [
+      "landing"
+    ],
+    "tags": [
+      "login",
+      "authentication-form",
+      "email",
+      "password"
+    ],
+    "description": "An interactive sign-in form with email and password fields, inline validation messages and a simulated successful sign-in state.",
+    "not_supported": "No registration, password reset, social login or real authentication.",
+    "companions": [
+      "marketing_headers_1",
+      "marketing_footers_1"
+    ],
+    "js": "widget_login_form.js",
+    "slots": [
+      "FORM_TITLE",
+      "BTN_TEXT"
+    ],
+    "slot_hints": {
+      "FORM_TITLE": "Form heading",
+      "BTN_TEXT": "Submit button label"
+    }
   },
   {
     "id": "widget_task_manager",
     "category": "interactive",
-    "tags": ["task-board", "todo-crud", "filters", "progress-bar", "dashboard"],
+    "role": "body",
+    "page_types": [
+      "dashboard"
+    ],
+    "tags": [
+      "task-board",
+      "todo-crud",
+      "filters",
+      "progress-bar",
+      "dashboard"
+    ],
+    "description": "A complete interactive task-management board: add, edit, delete and complete tasks through a modal form, with title search, status filters (all, active, completed), category filter, priority and due date, progress counters with a progress bar, and persistence in browser local storage.",
+    "not_supported": "No drag-and-drop kanban columns, multiple users, calendar view or charts.",
+    "companions": [
+      "application_side_menu_1"
+    ],
     "js": "widget_task_manager.js",
-    "slots": ["BOARD_TITLE", "ADD_BTN_TEXT"]
+    "slots": [
+      "BOARD_TITLE",
+      "ADD_BTN_TEXT",
+      "CATEGORY_LIST",
+      "SEED_TASK_1",
+      "SEED_TASK_2",
+      "SEED_TASK_3"
+    ],
+    "slot_hints": {
+      "BOARD_TITLE": "Heading of the task board in the user's domain",
+      "ADD_BTN_TEXT": "Label of the add button, such as 'Add Task'",
+      "CATEGORY_LIST": "Three to five short category names for this domain, separated by commas",
+      "SEED_TASK_*": "A realistic sample task title for this domain"
+    }
   }
 ]

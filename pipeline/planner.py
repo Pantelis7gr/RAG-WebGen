@@ -1,15 +1,46 @@
 import json
+from dataclasses import dataclass, field
 from typing import Any
 
 from .llm_client import OllamaJsonClient
+from .retriever import RetrievalResult
 
-DEFAULT_ICONS = ["default", "bolt", "chart", "cube", "fire", "shield", "sparkles"]
+DEFAULT_ICONS = ["default"]
+ACCENTS = ["indigo", "teal", "blue", "rose"]
+PAGE_TYPES = ["landing", "dashboard"]
+
+
+class PlanningError(RuntimeError):
+    """The planner could not produce a usable section list."""
+
+
+@dataclass
+class CapabilityVerdict:
+    can_build: bool
+    page_type: str
+    reasoning: str
+    requirements: list[dict[str, Any]] = field(default_factory=list)
+    elapsed_sec: float = 0.0
+    output_tokens: int = 0
+
+
+@dataclass
+class PagePlan:
+    theme: dict[str, Any]
+    section_ids: list[str]
+    rationale: str
+    elapsed_sec: float = 0.0
+    output_tokens: int = 0
 
 
 class LayoutPlanner:
     """
-    Step 0: Feasibility gatekeeper (checks whether the catalog can fulfill the request).
-    Step 1: Selects theme (mode, accent, brand icon) and an ordered list of section IDs.
+    Step 1: Feasibility gate. The SLM lists the user's core requirements, cites which
+            retrieved candidate (if any) covers each, and then decides `can_build`.
+    Step 2: Planner. The SLM picks theme + ordered sections from the retrieved candidates.
+
+    Retrieval only supplies candidates; every selection below is the model's judgment.
+    Code here is limited to schema enforcement and structural page-shell ordering.
     """
 
     def __init__(
@@ -23,167 +54,204 @@ class LayoutPlanner:
         self.catalog_map = {item["id"]: item for item in catalog_raw}
         self.icon_keys = icon_keys or DEFAULT_ICONS
 
-    def _build_capability_summary(self) -> list[dict[str, Any]]:
-        """Auto-summarizes catalog capabilities without exposing full component schemas."""
+    # ------------------------------------------------------------------ helpers
+    @staticmethod
+    def _capability_view(
+        retrieval: RetrievalResult, items: list[dict[str, Any]] | None = None
+    ) -> list[dict[str, Any]]:
+        view = []
+        for item in items if items is not None else retrieval.candidates:
+            entry = {
+                "id": item["id"],
+                "role": item.get("role", "body"),
+                "page_types": item.get("page_types", []),
+                "interactive": "js" in item,
+                "description": item["description"],
+            }
+            if item.get("not_supported"):
+                entry["not_supported"] = item["not_supported"]
+            view.append(entry)
+        return view
+
+    @staticmethod
+    def _blueprint_view(retrieval: RetrievalResult) -> list[dict[str, Any]]:
         return [
             {
-                "category": item["category"],
-                "tags": item["tags"],
-                "interactive": "js" in item,
+                "id": bp["id"],
+                "page_type": bp["page_type"],
+                "intent": bp["intent"],
+                "components": bp["components"],
             }
-            for item in self.catalog_raw
+            for bp in retrieval.blueprints
         ]
 
-    def check_capability(self, user_prompt: str) -> tuple[bool, str, str, float, int]:
-        """Step 0: Decides whether the catalog can fulfill the request before picking components."""
+    # ------------------------------------------------------------------ step 1: gate
+    def check_capability(
+        self, user_prompt: str, retrieval: RetrievalResult
+    ) -> CapabilityVerdict:
+        candidate_ids = [item["id"] for item in retrieval.candidates]
         schema = {
             "type": "object",
             "properties": {
-                "can_build": {"type": "boolean"},
-                "page_type": {
-                    "type": "string",
-                    "enum": ["landing", "dashboard", "unsupported"],
+                "requirements": {
+                    "type": "array",
+                    "maxItems": 8,
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "feature": {"type": "string", "maxLength": 80},
+                            "core": {"type": "boolean"},
+                            "covered_by": {"type": "string", "enum": candidate_ids + ["none"]},
+                        },
+                        "required": ["feature", "core", "covered_by"],
+                    },
                 },
                 "reasoning": {"type": "string", "maxLength": 160},
+                "can_build": {"type": "boolean"},
+                "page_type": {"type": "string", "enum": PAGE_TYPES + ["unsupported"]},
             },
-            "required": ["reasoning", "can_build", "page_type"],
+            "required": ["requirements", "reasoning", "can_build", "page_type"],
         }
 
-        system_prompt = f"""You are a feasibility gatekeeper for a modular UI builder.
-Decide whether the user's CORE request can be built using ONLY the capabilities listed below.
+        system_prompt = f"""You are the feasibility gatekeeper of a modular UI builder. It assembles frontend prototypes from a fixed library of components; it cannot write custom code.
 
-AVAILABLE CAPABILITIES:
-{json.dumps(self._build_capability_summary(), separators=(",", ":"))}
+RETRIEVED CANDIDATE COMPONENTS (semantic search results; the only things the builder can use):
+{json.dumps(self._capability_view(retrieval), separators=(",", ":"))}
 
-RULES:
-- Set "can_build": false and "page_type": "unsupported" if the user's core goal requires unsupported functionality (e.g., 3D graphics/games, video/audio players, interactive maps, payment checkouts, rich text/code editors, real-time chat).
-- Ignore minor decorative details (like social icons or subtle animations); judge whether the MAIN purpose of the page is supported.
-- If buildable, set "can_build": true and classify "page_type" as "landing" for static webpages that dont require advanced interactions or "dashboard" (admin panel, KPI metrics, data table, task board).
-- Write "reasoning" as ONE short sentence under 12 words (no numbered lists or parentheses).
-"""
+REFERENCE PATTERNS (optional examples of past page compositions; they may not fit this request):
+{json.dumps(self._blueprint_view(retrieval), separators=(",", ":"))}
+
+TASK:
+1. List the user's distinct CORE requirements in "requirements": the functional features, behaviours and page sections the user needs. Ignore pure styling (colours, fonts, spacing), exact wording, accessibility notes and responsive details.
+2. For each requirement set "covered_by" to the id of the candidate whose description fulfils it, or "none" when no candidate does. A candidate fulfils a requirement only if its description says so and its "not_supported" note does not exclude it; a merely similar component is not a substitute. Set "core": false only for minor decorative extras.
+3. Set "can_build": true only if every core requirement is covered. Otherwise false with "page_type": "unsupported". This builder produces client-side prototypes, so behaviour that candidates describe (validation, counters, filtering, local storage) counts as supported, while things like games, simulations, media editors, charting, payments or real back-ends are not.
+4. If buildable, set "page_type": "landing" (marketing or content website framed by header and footer) or "dashboard" (application workspace framed by a sidebar), whichever the request and the covering components belong to.
+5. "reasoning" is one short plain sentence."""
 
         verdict, dt, tokens = self.client.chat_json(
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             schema=schema,
+            max_tokens=700,
         )
-        can_build = bool(verdict.get("can_build", False))
-        page_type = verdict.get("page_type", "unsupported")
-        reason = verdict.get("reasoning", "")
 
-        if not can_build or page_type == "unsupported":
+        requirements = verdict.get("requirements", [])
+        can_build = bool(verdict["can_build"])
+        page_type = verdict["page_type"]
+        reasoning = verdict.get("reasoning", "")
+
+        # Consistency check on the model's own evidence: a verdict of "buildable"
+        # contradicting a core requirement it marked as uncovered is rejected.
+        uncovered = [r["feature"] for r in requirements if r["core"] and r["covered_by"] == "none"]
+        if can_build and uncovered:
             can_build = False
-            page_type = "unsupported"
+            reasoning = f"Core requirement not covered: {uncovered[0]}"
+        if not can_build or page_type == "unsupported":
+            can_build, page_type = False, "unsupported"
 
-        print(f"[Step 0 - Gate] ({dt:.2f}s) -> can_build={can_build}, type={page_type} ({reason})")
-        return can_build, page_type, reason, dt, tokens
+        print(
+            f"[Step 1 - Gate] ({dt:.2f}s) -> can_build={can_build}, "
+            f"type={page_type} ({ascii(reasoning)})"
+        )
+        for req in requirements:
+            print(
+                f"    - {ascii(req['feature'])} "
+                f"[{'core' if req['core'] else 'minor'}] -> {req['covered_by']}"
+            )
+        return CapabilityVerdict(can_build, page_type, reasoning, requirements, dt, tokens)
 
-    def _filter_catalog_for_prompt(self, page_type: str) -> list[dict[str, Any]]:
-        """Keeps Step 1 focused by separating dashboard blocks from landing-page blocks."""
-        is_dashboard = page_type == "dashboard"
+    # ------------------------------------------------------------------ step 2: plan
+    @staticmethod
+    def _eligible(retrieval: RetrievalResult, page_type: str) -> list[dict[str, Any]]:
+        return [c for c in retrieval.candidates if page_type in c.get("page_types", [])]
 
-        dashboard_extras = {"widget_task_manager", "widget_login_form"}
-        landing_extras = {
-            "content_card_grid",
-            "media_card_grid",
-            "pricing_card_grid",
-            "application_accordions_1",
-            "widget_stock_order",
-            "widget_login_form",
-        }
-
-        filtered = [
-            item
-            for item in self.catalog_raw
-            if (is_dashboard and (item["id"].startswith("application_") or item["id"] in dashboard_extras))
-            or (not is_dashboard and (item["id"].startswith("marketing_") or item["id"] in landing_extras))
-        ]
-        return filtered or self.catalog_raw
-
-    def _build_planner_schema(self, menu_items: list[dict[str, Any]]) -> dict[str, Any]:
-        valid_ids = [item["id"] for item in menu_items]
+    def _build_planner_schema(self, menu_ids: list[str]) -> dict[str, Any]:
         return {
             "type": "object",
             "properties": {
+                "rationale": {"type": "string", "maxLength": 200},
+                "sections": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "items": {"type": "string", "enum": menu_ids},
+                },
                 "theme": {
                     "type": "object",
                     "properties": {
                         "dark_mode": {"type": "boolean"},
-                        "accent": {
-                            "type": "string",
-                            "enum": ["indigo", "teal", "blue", "rose"],
-                        },
-                        "icon": {
-                            "type": "string",
-                            "enum": self.icon_keys,
-                        },
+                        "accent": {"type": "string", "enum": ACCENTS},
+                        "icon": {"type": "string", "enum": self.icon_keys},
                     },
                     "required": ["dark_mode", "accent", "icon"],
                 },
-                "sections": {
-                    "type": "array",
-                    "minItems": 2,
-                    "items": {"type": "string", "enum": valid_ids},
-                },
             },
-            "required": ["theme", "sections"],
+            "required": ["rationale", "sections", "theme"],
         }
 
-    def _build_planner_prompt(self, menu_items: list[dict[str, Any]]) -> str:
-        compact_menu = [
-            {"id": item["id"], "category": item["category"], "tags": item["tags"]}
-            for item in menu_items
-        ]
-        return f"""You are a UI page planner. Select an ordered list of component IDs that fulfills every part of the user's request.
+    def _build_planner_prompt(
+        self, menu: list[dict[str, Any]], retrieval: RetrievalResult, page_type: str
+    ) -> str:
+        return f"""You are the page planner of a modular UI builder. The request was judged buildable as a "{page_type}" page. Compose the page from the candidate components below.
 
-CATALOG:
-{json.dumps(compact_menu, separators=(",", ":"))}
+CANDIDATE COMPONENTS (the only ids you may select):
+{json.dumps(self._capability_view(retrieval, menu), separators=(",", ":"))}
 
-RULES:
-1. LANDING PAGES:
-- Start with "marketing_headers_1" and end with "marketing_footers_1".
-- Use "marketing_banners_1" for the hero section.
-- Use "content_card_grid" for menus, services, or multi-item lists; "media_card_grid" for image galleries/portfolios/teams; "pricing_card_grid" for pricing tiers; "application_accordions_1" for FAQs.
-- Include "marketing_newsletter_signup_1" ONLY when newsletter/waitlist signup is requested.
-- Include interactive blocks ("widget_stock_order", "widget_login_form") directly in the section list when requested.
+REFERENCE PATTERNS (optional; similarity {', '.join(f"{b['id']}={b['similarity']}" for b in retrieval.blueprints)} is only a rough embedding hint):
+{json.dumps(self._blueprint_view(retrieval), separators=(",", ":"))}
 
-2. DASHBOARDS:
-- Start with "application_side_menu_1", followed by requested KPIs ("application_stats_1"), tables ("application_tables_1"), or interactive tools ("widget_task_manager").
-- Do NOT include 'application_tables_1' when 'widget_task_manager' is selected, unless the user explicitly asks for a separate data table or spreadsheet view.
-
-3. THEME:
-- Pick "accent" ("indigo", "teal", "blue", "rose") and "dark_mode" matching the user's style.
-- Pick a matching brand "icon" from the enum, or "default" if none clearly fits.
-"""
+HOW TO PLAN:
+- Read the whole request and cover every distinct feature or section the user asked for with the candidate whose description fits it best.
+- A reference pattern is only inspiration. Adopt it if it matches the request, adapt it (add, drop, reorder), or ignore it.
+- Do not select components for things the user did not ask for, and do not select two components that do the same job. When the user asks for a complete page or website, you may add the supporting sections such a page normally has, if they are compatible with the request.
+- List sections in top-to-bottom reading order. Components with role "header", "footer" or "sidebar" form the page frame; the builder positions them correctly and adds a missing frame automatically.
+- "rationale": one short sentence on why this composition fits.
+- Theme: "dark_mode" true only when the user asks for a dark/night look; otherwise false. "accent" is the allowed colour closest to the colours or mood the user describes. "icon" is the brand icon that fits best (or "default")."""
 
     def _order_sections(self, section_ids: list[str], page_type: str) -> list[str]:
-        """Pure structural ordering (keeps header/sidebar first and footer last)."""
-        valid = [cid for cid in section_ids if cid in self.catalog_map]
+        """Pure structural ordering: dedupe, then frame the body with the page-type shell."""
+        seen: set[str] = set()
+        valid = []
+        for cid in section_ids:
+            if cid in self.catalog_map and cid not in seen:
+                seen.add(cid)
+                valid.append(cid)
 
+        def by_role(role: str) -> list[str]:
+            return [c for c in valid if self.catalog_map[c].get("role") == role]
+
+        def default_shell(role: str) -> list[str]:
+            for item in self.catalog_raw:
+                if item.get("role") == role and page_type in item.get("page_types", []):
+                    return [item["id"]]
+            return []
+
+        body = [c for c in valid if self.catalog_map[c].get("role", "body") == "body"]
         if page_type == "dashboard":
-            rest = [cid for cid in valid if cid != "application_side_menu_1"]
-            if "application_side_menu_1" in self.catalog_map:
-                return ["application_side_menu_1"] + rest
-            return rest
-
-        headers = ["marketing_headers_1"] if "marketing_headers_1" in valid else []
-        footers = ["marketing_footers_1"] if "marketing_footers_1" in valid else []
-        body = [
-            cid
-            for cid in valid
-            if cid not in ("marketing_headers_1", "marketing_footers_1")
-        ]
-        return headers + body + footers
+            sidebar = by_role("sidebar")[:1] or default_shell("sidebar")
+            return sidebar + body
+        header = by_role("header")[:1] or default_shell("header")
+        footer = by_role("footer")[:1] or default_shell("footer")
+        return header + body + footer
 
     def plan(
-        self, user_prompt: str, page_type: str = "landing"
-    ) -> tuple[dict[str, Any], list[str], float, int]:
-        menu_items = self._filter_catalog_for_prompt(page_type)
+        self, user_prompt: str, retrieval: RetrievalResult, page_type: str
+    ) -> PagePlan:
+        menu = self._eligible(retrieval, page_type)
+        if not menu:
+            raise PlanningError(f"No retrieved component can be used on a {page_type} page")
+        menu_ids = [item["id"] for item in menu]
+
         layout, dt, tokens = self.client.chat_json(
-            system_prompt=self._build_planner_prompt(menu_items),
+            system_prompt=self._build_planner_prompt(menu, retrieval, page_type),
             user_prompt=user_prompt,
-            schema=self._build_planner_schema(menu_items),
+            schema=self._build_planner_schema(menu_ids),
+            max_tokens=500,
         )
         ordered_ids = self._order_sections(layout["sections"], page_type)
-        print(f"[Step 1 - Layout] ({dt:.2f}s) -> theme={layout['theme']}, sections={ordered_ids}")
-        return layout["theme"], ordered_ids, dt, tokens
+        if not any(self.catalog_map[c].get("role", "body") == "body" for c in ordered_ids):
+            raise PlanningError("Planner selected no content sections")
+
+        print(f"[Step 2 - Layout] ({dt:.2f}s) -> theme={layout['theme']}, sections={ordered_ids}")
+        print(f"    rationale: {ascii(layout['rationale'])}")
+        return PagePlan(layout["theme"], ordered_ids, layout["rationale"], dt, tokens)

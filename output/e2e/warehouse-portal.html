@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth font-sans antialiased">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Warehouse Portal</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @custom-variant dark (&:where(.dark, .dark *));
+    </style>
+  </head>
+  <body class="bg-gray-50 text-gray-900">
+    <div id="top" class="flex min-h-screen flex-col lg:flex-row bg-gray-50 text-gray-900">
+      <div class="w-full shrink-0 lg:w-64"><aside class="w-full shrink-0 border-b border-gray-200 bg-white lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:border-b-0 lg:border-e">
+  <div class="flex h-full flex-col justify-between">
+    <div class="p-4">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex h-11 w-full items-center justify-center rounded-lg bg-gray-100 px-4">
+          <span class="truncate text-sm font-bold text-gray-900">WarehousePro</span>
+        </div>
+
+        <button
+          type="button"
+          onclick="document.getElementById('mobile-side-nav').classList.toggle('hidden')"
+          class="inline-flex shrink-0 items-center justify-center rounded-lg border border-gray-200 p-2.5 text-gray-700 hover:bg-gray-100 lg:hidden"
+          aria-label="Toggle navigation"
+        >
+          <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+
+      <ul id="mobile-side-nav" class="mt-4 hidden space-y-1 lg:block">
+        <li>
+          <a
+            href="#section-1"
+            class="block rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-900"
+          >
+            Dashboard
+          </a>
+        </li>
+
+        <li>
+          <details class="group [&_summary::-webkit-details-marker]:hidden">
+            <summary
+              class="flex cursor-pointer items-center justify-between rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900"
+            >
+              Key Metrics
+
+              <span class="shrink-0 transition duration-300 group-open:-rotate-180">
+                <svg
+                  aria-hidden="true"
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="size-5"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </span>
+            </summary>
+
+            <ul class="mt-2 space-y-1 px-4">
+              <li>
+                <a
+                  href="#section-1"
+                  class="block rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900"
+                >
+                  Total SKUs
+                </a>
+              </li>
+
+              <li>
+                <a
+                  href="#section-2"
+                  class="block rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900"
+                >
+                  Low Stock Alerts
+                </a>
+              </li>
+            </ul>
+          </details>
+        </li>
+
+        <li>
+          <a
+            href="#section-2"
+            class="block rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900"
+          >
+            Inventory
+          </a>
+        </li>
+
+        
+
+        <!-- GROUP_2_START -->
+        <li>
+          <details class="group [&_summary::-webkit-details-marker]:hidden">
+            <summary
+              class="flex cursor-pointer items-center justify-between rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900"
+            >
+              Stock Items
+
+              <span class="shrink-0 transition duration-300 group-open:-rotate-180">
+                <svg
+                  aria-hidden="true"
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="size-5"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </span>
+            </summary>
+
+            <ul class="mt-2 space-y-1 px-4">
+              <li>
+                <a
+                  href="#section-1"
+                  class="block rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900"
+                >
+                  Active Items
+                </a>
+              </li>
+
+              <li>
+                <a
+                  href="#section-2"
+                  class="block rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900"
+                >
+                  Low Stock Items
+                </a>
+              </li>
+
+              <li>
+                <a
+                  href="#section-1"
+                  class="block w-full rounded-lg px-4 py-2 [text-align:inherit] text-sm font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+                >
+                  Expired Items
+                </a>
+              </li>
+            </ul>
+          </details>
+        </li>
+        <!-- GROUP_2_END -->
+      </ul>
+    </div>
+
+    <div class="hidden border-t border-gray-100 lg:block">
+      <a
+        href="#top"
+        class="flex items-center gap-2 bg-white p-4 hover:bg-gray-50 hover:transition-colors"
+      >
+        <span
+          aria-hidden="true"
+          class="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-600/10 text-sm font-semibold text-blue-600"
+        >AM</span>
+
+        <p class="min-w-0 text-xs text-gray-900">
+          <strong class="block truncate font-medium">Alex Morgan</strong>
+
+          <span class="block truncate">alex.morgan@warehousepro.com</span>
+        </p>
+      </a>
+    </div>
+  </div>
+</aside></div>
+      <div class="flex min-w-0 flex-1 flex-col">
+        <header class="flex h-16 items-center justify-between border-b border-gray-200 bg-white px-6">
+          <div>
+            <h1 class="text-lg font-semibold tracking-tight">Warehouse Portal</h1>
+            <p class="text-xs text-gray-500">Workspace Overview</p>
+          </div>
+          <span class="inline-flex items-center rounded-full bg-blue-600/10 px-3 py-1 text-xs font-medium text-blue-600">Live Workspace</span>
+        </header>
+        <main class="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+<div id="section-1" class="scroll-mt-6 lg:col-span-12">
+<section class="  px-4 py-8 sm:px-6 lg:px-8">
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 sm:gap-6">
+    <article class="rounded-lg border border-gray-100 bg-white p-6 shadow-xs">
+  <div>
+    <p class="text-sm text-gray-500">Total SKUs</p>
+    <p class="mt-1 text-2xl font-semibold text-gray-900">12,456</p>
+  </div>
+
+  <div class="mt-2 flex items-center gap-1 text-green-600">
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+    <span class="sr-only">Increase: </span>
+
+    <p class="flex gap-2 text-xs">
+      <span class="font-medium">+12.5%</span>
+      <span class="text-gray-500">vs last month</span>
+    </p>
+  </div>
+</article>
+
+<article class="rounded-lg border border-gray-100 bg-white p-6 shadow-xs">
+  <div>
+    <p class="text-sm text-gray-500">Low Stock Alerts</p>
+    <p class="mt-1 text-2xl font-semibold text-gray-900">87</p>
+  </div>
+
+  <div class="mt-2 flex items-center gap-1 text-red-600">
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
+    <span class="sr-only">Decrease: </span>
+
+    <p class="flex gap-2 text-xs">
+      <span class="font-medium">-3.2%</span>
+      <span class="text-gray-500">vs last month</span>
+    </p>
+  </div>
+</article>
+
+<article class="rounded-lg border border-gray-100 bg-white p-6 shadow-xs">
+  <div>
+    <p class="text-sm text-gray-500">Stock Age Days</p>
+    <p class="mt-1 text-2xl font-semibold text-gray-900">14.7</p>
+  </div>
+
+  <div class="mt-2 flex items-center gap-1 text-green-600">
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+    <span class="sr-only">Increase: </span>
+
+    <p class="flex gap-2 text-xs">
+      <span class="font-medium">+0.8%</span>
+      <span class="text-gray-500">vs last month</span>
+    </p>
+  </div>
+</article>
+
+<article class="rounded-lg border border-gray-100 bg-white p-6 shadow-xs">
+  <div>
+    <p class="text-sm text-gray-500">Total Items</p>
+    <p class="mt-1 text-2xl font-semibold text-gray-900">248,952</p>
+  </div>
+
+  <div class="mt-2 flex items-center gap-1 text-red-600">
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
+    <span class="sr-only">Decrease: </span>
+
+    <p class="flex gap-2 text-xs">
+      <span class="font-medium">-1.4%</span>
+      <span class="text-gray-500">vs last month</span>
+    </p>
+  </div>
+</article>
+
+<article class="rounded-lg border border-gray-100 bg-white p-6 shadow-xs">
+  <div>
+    <p class="text-sm text-gray-500">High Stock Alerts</p>
+    <p class="mt-1 text-2xl font-semibold text-gray-900">12</p>
+  </div>
+
+  <div class="mt-2 flex items-center gap-1 text-green-600">
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+    <span class="sr-only">Increase: </span>
+
+    <p class="flex gap-2 text-xs">
+      <span class="font-medium">+2.1%</span>
+      <span class="text-gray-500">vs last month</span>
+    </p>
+  </div>
+</article>
+
+<article class="rounded-lg border border-gray-100 bg-white p-6 shadow-xs">
+  <div>
+    <p class="text-sm text-gray-500">Stock Value</p>
+    <p class="mt-1 text-2xl font-semibold text-gray-900">$4,876,200</p>
+  </div>
+
+  <div class="mt-2 flex items-center gap-1 text-red-600">
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
+    <span class="sr-only">Decrease: </span>
+
+    <p class="flex gap-2 text-xs">
+      <span class="font-medium">-0.9%</span>
+      <span class="text-gray-500">vs last month</span>
+    </p>
+  </div>
+</article>
+
+  </div>
+</section>
+</div>
+<div id="section-2" class="scroll-mt-6 lg:col-span-12">
+<div class="  p-6">
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y-2 divide-gray-200">
+      <thead class="sticky top-0 bg-white ltr:text-left rtl:text-right">
+        <tr class="*:font-medium *:text-gray-900">
+          <th class="px-3 py-2 whitespace-nowrap">Item</th>
+          <th class="px-3 py-2 whitespace-nowrap">SKU</th>
+          <th class="px-3 py-2 whitespace-nowrap">Stock Level</th>
+          <th class="px-3 py-2 whitespace-nowrap">Status</th>
+        </tr>
+      </thead>
+
+      <tbody class="divide-y divide-gray-200">
+        <tr class="*:text-gray-900 *:first:font-medium">
+          <td class="px-3 py-2 whitespace-nowrap">Widget Assembly Kit</td>
+          <td class="px-3 py-2 whitespace-nowrap">W-7890</td>
+          <td class="px-3 py-2 whitespace-nowrap">15</td>
+          <td class="px-3 py-2 whitespace-nowrap">In Stock</td>
+        </tr>
+
+        <tr class="*:text-gray-900 *:first:font-medium">
+          <td class="px-3 py-2 whitespace-nowrap">Electrical Panel</td>
+          <td class="px-3 py-2 whitespace-nowrap">E-1234</td>
+          <td class="px-3 py-2 whitespace-nowrap">8</td>
+          <td class="px-3 py-2 whitespace-nowrap">Low Stock</td>
+        </tr>
+
+        <tr class="*:text-gray-900 *:first:font-medium">
+          <td class="px-3 py-2 whitespace-nowrap">Industrial Belt</td>
+          <td class="px-3 py-2 whitespace-nowrap">B-5678</td>
+          <td class="px-3 py-2 whitespace-nowrap">20</td>
+          <td class="px-3 py-2 whitespace-nowrap">In Stock</td>
+        </tr>
+
+        <tr class="*:text-gray-900 *:first:font-medium">
+          <td class="px-3 py-2 whitespace-nowrap">Power Cable</td>
+          <td class="px-3 py-2 whitespace-nowrap">P-9012</td>
+          <td class="px-3 py-2 whitespace-nowrap">5</td>
+          <td class="px-3 py-2 whitespace-nowrap">Low Stock</td>
+        </tr>
+
+        <tr class="*:text-gray-900 *:first:font-medium">
+          <td class="px-3 py-2 whitespace-nowrap">Screwdriver Set</td>
+          <td class="px-3 py-2 whitespace-nowrap">S-3456</td>
+          <td class="px-3 py-2 whitespace-nowrap">12</td>
+          <td class="px-3 py-2 whitespace-nowrap">In Stock</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+  </body>
+</html>

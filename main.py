@@ -1,35 +1,43 @@
-from pipeline import QwenPageGenerator
 import json
+import sys
+import traceback
+from pathlib import Path
+
+from pipeline import QwenPageGenerator
 
 
-def main():
-    # read json file
-    with open("prompt.json", "r") as f:
-        prompts = json.load(f)
-    for x in range(len(prompts)):
-        x = 5
-        generator = QwenPageGenerator(model="gemma2:2b-instruct-q4_K_M", temperature=0.2)
+def build_user_prompt(entry: dict) -> str:
+    parts = [entry.get("html", ""), entry.get("style", ""), entry.get("js", "")]
+    return "\n\n".join(part.strip() for part in parts if part and part.strip())
 
 
+def main(prompt_file: str = "prompt.json", model: str = "qwen3:4b") -> int:
+    prompts = json.loads(Path(prompt_file).read_text(encoding="utf-8"))
+    generator = QwenPageGenerator(model=model, temperature=0.2)
+    failures = 0
 
-        user_prompt = prompts[x]["html"] + prompts[x]["style"] + prompts[x]["js"]
-        web_name = prompts[x]["website_name"]
-        output_path = "output/" + web_name + ".html"
+    for entry in prompts:
+        web_name = entry["website_name"]
+        output_path = Path("output") / f"{web_name}.html"
+        user_prompt = build_user_prompt(entry)
+        print(f"\n[User Prompt] {web_name} -> {user_prompt[:200]!r}...")
 
-        print(f"\n[Step 0 - User Prompt] -> {user_prompt}")
+        try:
+            _, stats = generator.generate_page(
+                user_prompt=user_prompt, title=web_name, output_path=output_path
+            )
+        except Exception:  # one bad prompt must not abort the batch
+            failures += 1
+            traceback.print_exc()
+            continue
 
-        html_result, stats = generator.generate_page(
-            user_prompt=user_prompt,
-            title=web_name,
-            output_path=output_path,
-        )
+        if stats["status"] == "ok":
+            print(f"Built {output_path} in {stats['elapsed_sec']}s ({stats['output_tokens']} tokens)")
+        else:
+            print(f"Not built ({stats['status']}): {stats.get('reason')}")
 
-        print(
-            f"\nBuilt output/{web_name}.html in {stats['elapsed_sec']}s "
-            f"({stats['output_tokens']} tokens)"
-        )
-        break
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main(*sys.argv[1:3]))

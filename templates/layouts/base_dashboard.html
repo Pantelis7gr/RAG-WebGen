@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="{{HTML_CLASS}}scroll-smooth font-sans antialiased">
+<html lang="en" class="{{HTML_CLASS}} font-sans antialiased">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,9 +10,9 @@
     </style>
   </head>
   <body class="{{CANVAS_BG}}">
-    <div class="flex min-h-screen flex-col md:flex-row {{CANVAS_BG}}">
-      <aside class="w-full shrink-0 md:w-64">{{SIDEBAR_HTML}}</aside>
-      <div class="flex flex-1 flex-col min-w-0">
+    <div id="top" class="flex min-h-screen flex-col lg:flex-row {{CANVAS_BG}}">
+      <div class="w-full shrink-0 lg:w-64">{{SIDEBAR_HTML}}</div>
+      <div class="flex min-w-0 flex-1 flex-col">
         <header class="flex h-16 items-center justify-between border-b {{TOPBAR_BG}} px-6">
           <div>
             <h1 class="text-lg font-semibold tracking-tight">{{PAGE_TITLE}}</h1>
@@ -20,7 +20,7 @@
           </div>
           <span class="inline-flex items-center rounded-full bg-{{ACCENT}}-600/10 px-3 py-1 text-xs font-medium text-{{ACCENT}}-600">Live Workspace</span>
         </header>
-        <main class="mx-auto w-full max-w-7xl flex-1 p-6">
+        <main class="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
           <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
 {{MAIN_CONTENT}}
           </div>

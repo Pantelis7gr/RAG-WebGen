@@ -21,6 +21,8 @@ TREND_DOWN_SVG = (
     '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>'
 )
 
+EMPTY_SLOT_MARK = "\x00EMPTY\x00"
+
 GRID_COL_CLASSES = {
     2: "md:grid-cols-2",
     3: "md:grid-cols-2 lg:grid-cols-3",
@@ -76,6 +78,12 @@ class PageAssembler:
         catalog_list = json.loads(resolved_catalog.read_text(encoding="utf-8"))
         self.catalog: dict[str, dict[str, Any]] = {item["id"]: item for item in catalog_list}
 
+    @staticmethod
+    def _initials(name: str) -> str:
+        words = re.findall(r"[^\W\d_]+", name)
+        letters = "".join(word[0] for word in words[:2]).upper()
+        return html.escape(letters or "U")
+
     def unify_accent(self, text: str, accent: str = "indigo") -> str:
         if accent not in self.accent_families:
             return text
@@ -110,10 +118,13 @@ class PageAssembler:
         interactive_anchors = [
             s["anchor"]
             for s in valid_sections
-            if s.get("anchor") and self.catalog[s["id"]].get("category") == "interactive"
+            if s.get("anchor") and "js" in self.catalog[s["id"]]
         ]
         primary_target = f"#{interactive_anchors[0]}" if interactive_anchors else (f"#{anchors[0]}" if anchors else "#top")
-        secondary_target = f"#{anchors[1]}" if len(anchors) > 1 else "#footer"
+        has_footer = any(self.catalog[s["id"]].get("role") == "footer" for s in valid_sections)
+        # fallback for links with no matching section: the footer if the page has one, else the last section
+        fallback = "#footer" if has_footer else (f"#{anchors[-1]}" if anchors else "#top")
+        secondary_target = f"#{anchors[1]}" if len(anchors) > 1 else fallback
 
         hrefs: dict[str, str] = {
             "CTA_PRIMARY_HREF": primary_target,
@@ -121,7 +132,7 @@ class PageAssembler:
             "CTA_HREF": primary_target,
         }
         for i in range(1, 7):
-            target = f"#{anchors[i - 1]}" if i <= len(anchors) else "#footer"
+            target = f"#{anchors[i - 1]}" if i <= len(anchors) else fallback
             hrefs[f"NAV_{i}_HREF"] = target
 
         group_links = [
@@ -191,7 +202,8 @@ class PageAssembler:
         if not template_path.exists():
             raise FileNotFoundError(f"Missing template file: {template_path}")
 
-        rendered = template_path.read_text(encoding="utf-8")
+        template_source = template_path.read_text(encoding="utf-8")
+        rendered = template_source
         slot_values = section.get("slots", {})
 
         # 1. Repeater items & column class
@@ -202,10 +214,17 @@ class PageAssembler:
             rendered = rendered.replace("{{GRID_COLS_CLASS}}", col_class)
             rendered = rendered.replace("{{ITEMS_HTML}}", items_html)
 
-        # 2. Text slots
+        # 2. Text slots. Empty values are marked so that only elements emptied by an unused
+        #    slot are pruned later (never elements that are empty by design, e.g. JS message nodes).
         for slot in meta.get("slots", []):
-            safe_val = html.escape(str(slot_values.get(slot, "")), quote=True)
+            raw_val = str(slot_values.get(slot, "")).replace("{{", "").replace("}}", "").strip()
+            safe_val = html.escape(raw_val, quote=True) if raw_val else EMPTY_SLOT_MARK
             rendered = rendered.replace(f"{{{{{slot}}}}}", safe_val)
+
+        if "{{USER_INITIALS}}" in rendered:
+            rendered = rendered.replace(
+                "{{USER_INITIALS}}", self._initials(str(slot_values.get("USER_NAME", "")))
+            )
 
         # 3. Deterministic brand icon, media, and hrefs
         rendered = rendered.replace("{{BRAND_ICON}}", brand_icon_svg)
@@ -221,7 +240,7 @@ class PageAssembler:
         rendered = re.sub(r"\{\{[A-Z0-9_]+\}\}", "", rendered)
 
         # Prune optional empty sidebar group 2
-        if component_id == "application_side_menu_1" and not str(slot_values.get("GROUP_2_TITLE", "")).strip():
+        if "{{GROUP_2_TITLE}}" in template_source and not str(slot_values.get("GROUP_2_TITLE", "")).strip():
             details_blocks = list(
                 re.finditer(r"<li>\s*<details\b[^>]*>.*?</details>\s*</li>", rendered, flags=re.DOTALL)
             )
@@ -229,9 +248,11 @@ class PageAssembler:
                 last = details_blocks[-1]
                 rendered = rendered[: last.start()] + rendered[last.end() :]
 
-        # Prune empty inline text/link tags (such as unused NAV_4..NAV_6)
-        rendered = re.sub(r"<(a|p|h[1-6]|span)\b[^>]*>\s*</\1>", "", rendered)
+        # Prune inline text/link tags emptied by unused optional slots (e.g. NAV_4..NAV_6)
+        mark = re.escape(EMPTY_SLOT_MARK)
+        rendered = re.sub(rf"<(a|p|h[1-6]|span|strong)\b[^>]*>\s*{mark}\s*</\1>", "", rendered)
         rendered = re.sub(r"<li>\s*</li>", "", rendered)
+        rendered = rendered.replace(EMPTY_SLOT_MARK, "")
 
         if in_dashboard:
             rendered = re.sub(
@@ -265,7 +286,7 @@ class PageAssembler:
             for s in llm_plan.get("sections", [])
             if isinstance(s, dict) and s.get("id") in self.catalog
         ]
-        is_dashboard = any(s.get("id") == "application_side_menu_1" for s in valid_sections)
+        is_dashboard = any(self.catalog[s["id"]].get("role") == "sidebar" for s in valid_sections)
         href_map = self._build_href_map(valid_sections)
 
         resolved_title = title.strip() or "Generated Page"
@@ -289,17 +310,16 @@ class PageAssembler:
                 in_dashboard=is_dashboard,
             )
 
-            if comp_id == "application_side_menu_1":
+            anchor = html.escape(section.get("anchor", ""), quote=True)
+            anchor_attr = f' id="{anchor}"' if anchor else ""
+            if meta.get("role") == "sidebar":
                 sidebar_html = block
             elif is_dashboard:
-                span = "lg:col-span-6" if comp_id in ("application_accordions_1",) else "lg:col-span-12"
-                main_blocks.append(f'<div class="{span}">\n{block}\n</div>')
+                main_blocks.append(f'<div{anchor_attr} class="scroll-mt-6 lg:col-span-12">\n{block}\n</div>')
+            elif anchor:
+                main_blocks.append(f'<div{anchor_attr}>\n{block}\n</div>')
             else:
-                anchor = section.get("anchor", "")
-                if anchor:
-                    main_blocks.append(f'<div id="{html.escape(anchor, quote=True)}">\n{block}\n</div>')
-                else:
-                    main_blocks.append(block)
+                main_blocks.append(block)
 
         # Load deterministic JS runtimes from catalog/interactive/
         script_parts: list[str] = []
