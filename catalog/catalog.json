@@ -1,0 +1,142 @@
+[
+  {
+    "id": "application_stats_1",
+    "category": "stats",
+    "type": "repeater",
+    "item_template": "application_stat_item.html",
+    "min_items": 2,
+    "max_items": 8,
+    "tags": ["kpi", "metrics", "trend-cards", "dashboard"],
+    "slots": [],
+    "item_slots": ["LABEL", "VALUE", "CHANGE", "PERIOD", "TREND"]
+  },
+  {
+    "id": "application_tables_1",
+    "category": "tables",
+    "tags": ["data-table", "records", "dashboard"],
+    "slots": [
+      "COL_1_HEADER",
+      "COL_2_HEADER",
+      "COL_3_HEADER",
+      "COL_4_HEADER",
+      "ROW_1_COL_1",
+      "ROW_1_COL_2",
+      "ROW_1_COL_3",
+      "ROW_1_COL_4",
+      "ROW_2_COL_1",
+      "ROW_2_COL_2",
+      "ROW_2_COL_3",
+      "ROW_2_COL_4",
+      "ROW_3_COL_1",
+      "ROW_3_COL_2",
+      "ROW_3_COL_3",
+      "ROW_3_COL_4",
+      "ROW_4_COL_1",
+      "ROW_4_COL_2",
+      "ROW_4_COL_3",
+      "ROW_4_COL_4",
+      "ROW_5_COL_1",
+      "ROW_5_COL_2",
+      "ROW_5_COL_3",
+      "ROW_5_COL_4"
+    ]
+  },
+  {
+    "id": "application_side_menu_1",
+    "category": "side-menu",
+    "tags": ["sidebar", "dashboard-nav", "user-profile"],
+    "slots": [
+      "BRAND_NAME",
+      "NAV_1",
+      "GROUP_1_TITLE",
+      "GROUP_1_ITEM_1",
+      "GROUP_1_ITEM_2",
+      "NAV_2",
+      "NAV_3",
+      "GROUP_2_TITLE",
+      "GROUP_2_ITEM_1",
+      "GROUP_2_ITEM_2",
+      "GROUP_2_ITEM_3",
+      "USER_NAME",
+      "USER_EMAIL"
+    ]
+  },
+  {
+    "id": "application_accordions_1",
+    "category": "accordions",
+    "tags": ["accordion", "faq", "collapsible"],
+    "slots": ["Q1", "A1", "Q2", "A2", "Q3", "A3"]
+  },
+  {
+    "id": "marketing_headers_1",
+    "category": "headers",
+    "tags": ["navbar", "top-header", "dual-cta"],
+    "js": "header_runtime.js",
+    "slots": [
+      "BRAND_NAME",
+      "NAV_1",
+      "NAV_2",
+      "NAV_3",
+      "NAV_4",
+      "NAV_5",
+      "NAV_6",
+      "CTA_PRIMARY",
+      "CTA_SECONDARY"
+    ]
+  },
+  {
+    "id": "marketing_banners_1",
+    "category": "banners",
+    "tags": ["hero", "left-aligned", "dual-cta"],
+    "slots": [
+      "HEADLINE_START",
+      "HEADLINE_HIGHLIGHT",
+      "HEADLINE_END",
+      "SUBHEADING",
+      "CTA_PRIMARY",
+      "CTA_SECONDARY"
+    ]
+  },
+  {
+    "id": "marketing_feature_grids_1",
+    "category": "feature-grids",
+    "tags": ["3-columns", "features", "cards", "benefits"],
+    "slots": [
+      "SECTION_TITLE",
+      "SECTION_SUBTITLE",
+      "FEATURE_1_TITLE",
+      "FEATURE_1_DESC",
+      "FEATURE_2_TITLE",
+      "FEATURE_2_DESC",
+      "FEATURE_3_TITLE",
+      "FEATURE_3_DESC"
+    ]
+  },
+  {
+    "id": "marketing_newsletter_signup_1",
+    "category": "newsletter-signup",
+    "tags": ["newsletter", "email-capture", "waitlist"],
+    "js": "newsletter_runtime.js",
+    "slots": ["HEADING", "SUBHEADING", "INPUT_PLACEHOLDER", "CTA_TEXT"]
+  },
+  {
+    "id": "marketing_footers_1",
+    "category": "footers",
+    "tags": ["footer", "brand-copyright"],
+    "slots": ["BRAND_NAME", "COPYRIGHT_TEXT"]
+  },
+  {
+    "id": "widget_stock_order",
+    "category": "interactive",
+    "tags": ["inventory", "stock-counter", "order-button", "product-box"],
+    "js": "widget_stock_order.js",
+    "slots": ["COUNTER_LABEL", "INITIAL_COUNT", "BTN_TEXT"]
+  },
+  {
+    "id": "widget_task_manager",
+    "category": "interactive",
+    "tags": ["task-board", "todo-crud", "filters", "progress-bar", "dashboard"],
+    "js": "widget_task_manager.js",
+    "slots": ["BOARD_TITLE", "ADD_BTN_TEXT"]
+  }
+]

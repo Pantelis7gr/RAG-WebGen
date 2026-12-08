@@ -1,0 +1,23 @@
+<section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-md rounded-xl border border-gray-200 bg-gray-50 p-6 text-center shadow-sm">
+    <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-lg bg-indigo-600/10 text-indigo-600">
+      <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+      </svg>
+    </div>
+
+    <p class="text-base font-medium text-gray-700">
+      {{COUNTER_LABEL}} <span id="stock-count" class="font-bold text-indigo-600">{{INITIAL_COUNT}}</span>
+    </p>
+
+    <button
+      id="stock-order-btn"
+      type="button"
+      class="mt-4 inline-block rounded-lg bg-indigo-600 px-6 py-3 font-medium text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {{BTN_TEXT}}
+    </button>
+
+    <p id="stock-msg" class="mt-3 min-h-5 text-sm font-medium text-gray-600"></p>
+  </div>
+</section>

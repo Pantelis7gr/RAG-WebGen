@@ -1,0 +1,19 @@
+{
+  "accent_families": ["indigo", "teal", "blue", "rose"],
+  "dark_mode_map": {
+    "bg-white": "bg-gray-900",
+    "bg-gray-50": "bg-gray-800/60",
+    "bg-gray-100": "bg-gray-800",
+    "text-gray-900": "text-white",
+    "text-gray-700": "text-gray-300",
+    "text-gray-600": "text-gray-400",
+    "text-gray-500": "text-gray-400",
+    "border-gray-200": "border-gray-800",
+    "border-gray-300": "border-gray-700",
+    "divide-gray-200": "divide-gray-800",
+    "hover:bg-gray-50": "hover:bg-gray-800",
+    "hover:bg-gray-100": "hover:bg-gray-700",
+    "hover:text-gray-900": "hover:text-white",
+    "hover:text-gray-700": "hover:text-gray-200"
+  }
+}
