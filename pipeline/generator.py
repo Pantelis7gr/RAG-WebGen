@@ -15,7 +15,7 @@ class QwenPageGenerator:
       0. CatalogRetriever -> semantic candidate components, companions and reference blueprints
       1. Feasibility gate -> the SLM checks the candidates really cover the request
       2. LayoutPlanner    -> the SLM composes theme + ordered sections from the candidates
-      3. SlotFiller       -> the SLM fills text slots and repeater item arrays
+      3. SlotFiller       -> the SLM fills text slots
       4. PageAssembler    -> deterministic assembly of verified HTML/JS templates
     """
 

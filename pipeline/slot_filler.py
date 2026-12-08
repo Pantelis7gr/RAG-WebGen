@@ -10,10 +10,13 @@ SLOT_MAX_LEN = 160
 LEAK_PATTERN = re.compile(
     r"^[A-Z][A-Z0-9]*_[A-Z0-9_]+$|^[a-z]+(?:_[a-z0-9]+)+$|\{\{|\(truncated|lorem ipsum", re.IGNORECASE
 )
+NAV_ACTION_VERB_PATTERN = re.compile(
+    r"^(?:add|edit|delete|remove|filter|search|create|update|submit)\b", re.IGNORECASE
+)
 
 
 class SlotFiller:
-    """Step 3: Populates text slots (and repeatable item arrays) per planned section."""
+    """Step 3: Populates text slots per planned section."""
 
     def __init__(
         self,
@@ -52,6 +55,9 @@ class SlotFiller:
         stripped = value.strip()
         if not stripped:
             return not optional
+        if slot.startswith("NAV_") or (slot.startswith("GROUP_") and "_ITEM_" in slot):
+            if NAV_ACTION_VERB_PATTERN.search(stripped):
+                return True
         return bool(LEAK_PATTERN.search(stripped)) or stripped in meta.get("slots", []) or stripped == meta["id"]
 
     # ------------------------------------------------------------------ schemas
@@ -71,46 +77,6 @@ class SlotFiller:
             "required": ["slots"],
         }
 
-    @staticmethod
-    def _build_repeater_schema(meta: dict[str, Any]) -> dict[str, Any]:
-        container_slots = meta.get("slots", [])
-        item_slots = meta.get("item_slots", [])
-        min_items = meta.get("min_items", 2)
-        max_items = meta.get("max_items", 9)
-
-        item_props: dict[str, Any] = {}
-        for slot in item_slots:
-            if slot == "TREND":
-                item_props[slot] = {"type": "string", "enum": ["up", "down"]}
-            else:
-                item_props[slot] = {"type": "string", "maxLength": SLOT_MAX_LEN}
-
-        return {
-            "type": "object",
-            "properties": {
-                "slots": {
-                    "type": "object",
-                    "properties": {
-                        slot: {"type": "string", "maxLength": SLOT_MAX_LEN}
-                        for slot in container_slots
-                    },
-                    "required": container_slots,
-                },
-                "columns": {"type": "integer", "enum": [2, 3, 4]},
-                "items": {
-                    "type": "array",
-                    "minItems": min_items,
-                    "maxItems": max_items,
-                    "items": {
-                        "type": "object",
-                        "properties": item_props,
-                        "required": item_slots,
-                    },
-                },
-            },
-            "required": ["slots", "columns", "items"],
-        }
-
     def _clean_slot_dict(self, raw_slots: dict[str, Any]) -> dict[str, str]:
         cleaned: dict[str, str] = {}
         for key, value in raw_slots.items():
@@ -127,12 +93,17 @@ class SlotFiller:
         brand = context.get("brand")
         return (
             f"Page outline (top to bottom, with the anchor each section can be linked by):\n{outline}\n"
-            + (f"Brand name already chosen for this page: \"{brand}\" - reuse it exactly.\n" if brand else "")
+            + (
+                f"Brand name already chosen for this page: \"{brand}\" - reuse it exactly.\n"
+                if brand
+                else "If the user gave a brand, company, or person name, use it; if none was given, use a short neutral functional title (e.g. 'Account Portal', 'Workspace') instead of inventing a fictional brand name.\n"
+            )
             + f"Current year: {datetime.date.today().year}.\n"
             "General rules:\n"
             "- Write real copy for the user's own subject. Reuse names, titles, numbers and wording the user gave, spelled exactly.\n"
             "- Plain single-line text only: no HTML, markdown, quotes around values, or placeholders.\n"
             "- NEVER output slot names, component ids, UI terms such as 'Sidebar' or 'Button', or notes like '(truncated)'.\n"
+            "- Navigation and sidebar links (NAV_*, GROUP_*_ITEM_*) must be short section or topic nouns, never action verbs like 'Add', 'Edit', 'Delete', or 'Filter'.\n"
             "- Fill every slot unless its guide allows an empty string."
         )
 
@@ -147,20 +118,6 @@ class SlotFiller:
                 if "INITIAL_COUNT" in slots
                 else ""
             )
-        )
-
-    def _repeater_prompt(self, meta: dict[str, Any], context, outline) -> str:
-        item_slots = meta.get("item_slots", [])
-        container_slots = meta.get("slots", [])
-        return (
-            f"You write the repeated card content for one UI component of a generated web page.\n"
-            f"Component: {meta['description']}\n\n"
-            f"Each item has these fields:\n{self._slot_guide(meta, item_slots)}\n"
-            + (f"Container slots:\n{self._slot_guide(meta, container_slots)}\n" if container_slots else "")
-            + f"\n{self._shared_rules(context, outline)}\n"
-            f"- Choose 'columns' (2, 3 or 4) and between {meta.get('min_items', 2)} and "
-            f"{meta.get('max_items', 9)} items (usually a multiple of the column count) that suit the request.\n"
-            "- TREND is 'up' or 'down'; make the data varied and believable."
         )
 
     # ------------------------------------------------------------------ main entry
@@ -188,7 +145,7 @@ class SlotFiller:
             repair = (
                 prompt
                 + f"\nYour previous answer had unusable values for: {', '.join(broken)}. "
-                "Give each of those a real, specific text value; all other slots must stay sensible."
+                "Give each of those a real, specific text value (and use section or topic nouns—never action verbs like Add, Edit, or Delete—for navigation links); all other slots must stay sensible."
             )
             data, dt2, tokens2 = self._call(repair, user_prompt, schema, budget)
             dt, tokens = dt + dt2, tokens + tokens2
@@ -203,63 +160,6 @@ class SlotFiller:
                         f"Model returned unusable text for required slot {meta['id']}.{s}"
                     )
         return filled, dt, tokens
-
-    def _fill_repeater(
-        self, meta: dict[str, Any], user_prompt: str, context: dict[str, str], outline: str
-    ) -> tuple[dict[str, Any], float, int]:
-        schema = self._build_repeater_schema(meta)
-        prompt = self._repeater_prompt(meta, context, outline)
-        budget = 200 + 70 * len(meta.get("item_slots", [])) * meta.get("max_items", 6)
-        data, dt, tokens = self._call(prompt, user_prompt, schema, min(budget, 1800))
-
-        def collect(raw: dict[str, Any]):
-            slots = self._clean_slot_dict(raw.get("slots", {}))
-            items = [self._clean_slot_dict(it) for it in raw.get("items", [])]
-            return slots, items
-
-        def item_ok(item: dict[str, Any]) -> bool:
-            return not any(
-                self._looks_broken(str(v), meta, k, False) for k, v in item.items() if k != "TREND"
-            )
-
-        filled_slots, items = collect(data)
-        bad_slots = [
-            slot for slot in meta.get("slots", [])
-            if self._looks_broken(
-                filled_slots.get(slot, ""),
-                meta,
-                slot,
-                self.is_optional(meta, slot),
-            )
-        ]
-        if bad_slots or not all(item_ok(it) for it in items):
-            repair = prompt + "\nYour previous answer contained empty or placeholder fields. Fill every field of every item with real values."
-            data, dt2, tokens2 = self._call(repair, user_prompt, schema, min(budget, 1800))
-            dt, tokens = dt + dt2, tokens + tokens2
-            filled_slots, items = collect(data)
-
-        for slot in bad_slots:
-            if self._looks_broken(
-                filled_slots.get(slot, ""),
-                meta,
-                slot,
-                self.is_optional(meta, slot),
-            ):
-                if self.is_optional(meta, slot):
-                    filled_slots[slot] = ""
-                else:
-                    raise RuntimeError(
-                        f"Model returned unusable text for required slot {meta['id']}.{slot}"
-                    )
-
-        good = [it for it in items if item_ok(it)]
-        if len(good) < meta.get("min_items", 2):
-            raise RuntimeError(
-                f"Model returned fewer than {meta.get('min_items', 2)} valid items "
-                f"for repeater {meta['id']}"
-            )
-        items = good
-        return {"slots": filled_slots, "columns": data.get("columns", 3), "items": items}, dt, tokens
 
     def fill_sections(
         self, planned_ids: list[str], user_prompt: str
@@ -287,16 +187,6 @@ class SlotFiller:
                 print(f"[Warning] Unknown component '{cid}' skipped")
                 continue
             anchor = anchors.get(cid, "")
-
-            if meta.get("type") == "repeater":
-                data, dt, tokens = self._fill_repeater(meta, user_prompt, context, outline)
-                total_elapsed += dt
-                total_tokens += tokens
-                print(
-                    f"[Step 3 - {cid}] ({dt:.2f}s) -> cols={data['columns']}, items={len(data['items'])}"
-                )
-                sections.append({"id": cid, "anchor": anchor, **data})
-                continue
 
             filled_slots: dict[str, str] = {}
             if meta.get("slots"):

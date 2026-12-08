@@ -35,7 +35,7 @@ class PagePlan:
 
 class LayoutPlanner:
     """
-    Step 1: Feasibility gate. The SLM lists the user's core requirements, cites which
+    Step 1: Feasibility gate. The SLM lists the user's requirements, cites which
             retrieved candidate (if any) covers each, and then decides `can_build`.
     Step 2: Planner. The SLM picks theme + ordered sections from the retrieved candidates.
 
@@ -122,11 +122,14 @@ REFERENCE PATTERNS (optional examples of past page compositions; they may not fi
 {json.dumps(self._blueprint_view(retrieval), separators=(",", ":"))}
 
 TASK:
-1. List the user's distinct CORE requirements in "requirements": the functional features, behaviours and page sections the user needs. Ignore pure styling (colours, fonts, spacing), exact wording, accessibility notes and responsive details.
-2. For each requirement set "covered_by" to the id of the candidate whose description fulfils it, or "none" when no candidate does. A candidate fulfils a requirement only if its description says so and its "not_supported" note does not exclude it; a merely similar component is not a substitute. Set "core": false only for minor decorative extras.
-3. Set "can_build": true only if every core requirement is covered. Otherwise false with "page_type": "unsupported". This builder produces client-side prototypes, so behaviour that candidates describe (validation, counters, filtering, local storage) counts as supported, while things like games, simulations, media editors, charting, payments or real back-ends are not.
-4. If buildable, set "page_type": "landing" (marketing or content website framed by header and footer) or "dashboard" (application workspace framed by a sidebar), whichever the request and the covering components belong to.
-5. "reasoning" is one short plain sentence."""
+1. Extract the user's distinct requested features, sections, and UI elements into "requirements". Ignore pure styling (colours, fonts, spacing), exact copy wording, accessibility attributes, and responsive breakpoints.
+2. For each requirement, set "covered_by" to the id of the candidate whose description fulfils it, or "none" when no candidate does. A candidate fulfils a requirement only if its description supports that function and its "not_supported" note does not exclude it.
+3. Classify each requirement with "core": true or "core": false:
+   - Set "core": true ONLY for substantive functional features, interactive widgets, or primary content sections (e.g. hero intro, feature/item cards, signup form, login form, task board, FAQ, data table, navigation).
+   - Set "core": false for decorative extras, standalone visual placeholder boxes or product icons/SVGs, specific HTML/DOM IDs or classes, and custom CSS layout or animation rules.
+4. Set "can_build": true only if EVERY "core": true requirement has a valid "covered_by" candidate (not "none"). Otherwise set "can_build": false and "page_type": "unsupported". Client-side behaviours described by candidates (validation, counters, filtering, local storage) count as supported; games, simulations, media editors, charting, payments, and real back-ends are not.
+5. If buildable, set "page_type": "landing" (marketing, portfolio, or content website framed by header and footer) or "dashboard" (application workspace framed by a sidebar and built-in top bar). Every covering component must support the chosen "page_type" (do not use "landing"-only components like marketing_headers_1 for a "dashboard" page; dashboard navigation and top bar are covered by application_side_menu_1).
+6. "reasoning" is one short plain sentence."""
 
         verdict, dt, tokens = self.client.chat_json(
             system_prompt=system_prompt,
@@ -139,6 +142,28 @@ TASK:
         can_build = bool(verdict["can_build"])
         page_type = verdict["page_type"]
         reasoning = verdict.get("reasoning", "")
+
+        # Reconcile page_type compatibility on covered requirements:
+        # Dashboard pages have a built-in topbar + sidebar shell (application_side_menu_1),
+        # so a landing header mapped to a dashboard topbar requirement is satisfied by the shell.
+        if can_build and page_type in PAGE_TYPES:
+            for req in requirements:
+                cov = req.get("covered_by", "none")
+                if cov == "none" or cov not in self.catalog_map:
+                    continue
+                comp = self.catalog_map[cov]
+                if page_type not in comp.get("page_types", []):
+                    if page_type == "dashboard" and comp.get("role") == "header":
+                        sidebar_id = next(
+                            (cid for cid in candidate_ids if self.catalog_map[cid].get("role") == "sidebar"),
+                            None,
+                        )
+                        if sidebar_id:
+                            req["covered_by"] = sidebar_id
+                        else:
+                            req["core"] = False
+                    else:
+                        req["covered_by"] = "none"
 
         # Consistency check on the model's own evidence: a verdict of "buildable"
         # contradicting a core requirement it marked as uncovered is rejected.

@@ -1,42 +1,5 @@
 [
   {
-    "id": "application_stats_1",
-    "category": "stats",
-    "role": "body",
-    "page_types": [
-      "dashboard"
-    ],
-    "type": "repeater",
-    "item_template": "application_stat_item.html",
-    "min_items": 2,
-    "max_items": 8,
-    "tags": [
-      "kpi",
-      "metrics",
-      "trend-cards",
-      "dashboard"
-    ],
-    "description": "A dashboard KPI summary grid: a responsive row of metric cards, each with a label, headline value, percentage change, comparison period and an up/down trend indicator. Suited to performance, revenue, usage, inventory or status summaries on an admin or analytics dashboard.",
-    "not_supported": "No charts, graphs or live data feeds; values are static sample numbers.",
-    "companions": [
-      "application_side_menu_1"
-    ],
-    "slots": [],
-    "item_slots": [
-      "LABEL",
-      "VALUE",
-      "CHANGE",
-      "PERIOD",
-      "TREND"
-    ],
-    "slot_hints": {
-      "LABEL": "Short metric name relevant to the user's domain",
-      "VALUE": "Plausible number or amount for that metric",
-      "CHANGE": "Percentage change such as 12.5%",
-      "PERIOD": "Comparison period such as vs last month"
-    }
-  },
-  {
     "id": "application_tables_1",
     "category": "tables",
     "role": "body",
@@ -203,9 +166,11 @@
     "tags": [
       "hero",
       "left-aligned",
-      "dual-cta"
+      "dual-cta",
+      "portfolio",
+      "bio"
     ],
-    "description": "A landing-page hero section with a large headline containing one highlighted phrase, a supporting subheading and two call-to-action buttons. Introduces a product, brand, service, event or organisation.",
+    "description": "A landing-page hero section with a large headline containing one highlighted phrase, a supporting subheading and two call-to-action buttons. Introduces a product, brand, service, person, personal portfolio, creator, event or organisation.",
     "not_supported": "No hero image, video or carousel.",
     "companions": [
       "marketing_headers_1",
@@ -223,7 +188,7 @@
       "HEADLINE_START": "First words of the headline (2-5 words)",
       "HEADLINE_HIGHLIGHT": "Highlighted key phrase that continues the headline (2-4 words)",
       "HEADLINE_END": "Closing words of the headline; may be empty",
-      "SUBHEADING": "One sentence value proposition",
+      "SUBHEADING": "One sentence value proposition or personal introduction",
       "CTA_PRIMARY": "Main button label",
       "CTA_SECONDARY": "Secondary button label"
     }
@@ -239,9 +204,12 @@
       "3-columns",
       "features",
       "cards",
-      "benefits"
+      "benefits",
+      "skills",
+      "hobbies",
+      "portfolio"
     ],
-    "description": "A three-column section presenting product features, services, benefits or highlights as concise cards under a section heading and introductory sentence.",
+    "description": "A three-column section presenting product features, services, benefits, skills, hobbies, interests, projects or portfolio highlights as concise cards under a section heading and introductory sentence.",
     "not_supported": "Always exactly three cards; no images, prices or links on cards.",
     "companions": [
       "marketing_headers_1",
@@ -258,10 +226,10 @@
       "FEATURE_3_DESC"
     ],
     "slot_hints": {
-      "SECTION_TITLE": "Section heading about the offering (not the page request)",
+      "SECTION_TITLE": "Section heading about the offering or person (not the page request)",
       "SECTION_SUBTITLE": "One introductory sentence",
-      "FEATURE_*_TITLE": "Short feature name (use user-provided names when given)",
-      "FEATURE_*_DESC": "One sentence describing the feature (use user-provided wording when given)"
+      "FEATURE_*_TITLE": "Short feature, skill, or topic name (use user-provided names when given)",
+      "FEATURE_*_DESC": "One sentence describing the feature, skill, or interest (use user-provided wording when given)"
     }
   },
   {

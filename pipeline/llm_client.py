@@ -71,7 +71,7 @@ class OllamaJsonClient:
                     {"role": "user", "content": user_prompt},
                 ],
             }
-            if self.model.startswith("qwen"):
+            if self.model.startswith("qwen") or self.model.startswith("gemma"):
                 request["think"] = False
 
             response = ollama.chat(**request)

@@ -273,11 +273,16 @@ class CatalogRetriever:
         variants = self.build_query_variants(user_query)
         query_embeddings = self.embedding_function.embed_query(variants)
 
-        component_result = self.component_collection.query(
-            query_embeddings=query_embeddings,
-            n_results=len(self.catalog),
-            include=["distances"],
-        )
+        body_count = sum(1 for c in self.catalog if c.get("role", "body") == "body")
+        component_query: dict[str, Any] = {
+            "query_embeddings": query_embeddings,
+            "n_results": body_count if body_count else len(self.catalog),
+            "include": ["distances"],
+        }
+        if body_count:
+            component_query["where"] = {"role": "body"}
+
+        component_result = self.component_collection.query(**component_query)
         blueprint_result = (
             self.blueprint_collection.query(
                 query_embeddings=query_embeddings,
