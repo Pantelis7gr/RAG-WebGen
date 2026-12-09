@@ -28,13 +28,6 @@
     "components": ["marketing_headers_1", "marketing_banners_1", "marketing_feature_grids_1", "marketing_newsletter_signup_1", "marketing_footers_1"]
   },
   {
-    "id": "bp_login_landing",
-    "page_type": "landing",
-    "intent": "A simple website with a login or sign-in form.",
-    "description": "Sign-in page with responsive site navigation, a concise introductory banner, an interactive login form, and footer.",
-    "components": ["marketing_headers_1", "marketing_banners_1", "widget_login_form", "marketing_footers_1"]
-  },
-  {
     "id": "bp_faq_landing",
     "page_type": "landing",
     "intent": "A product or service information page that answers common questions.",

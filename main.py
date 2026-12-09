@@ -11,7 +11,8 @@ def build_user_prompt(entry: dict) -> str:
     return "\n\n".join(part.strip() for part in parts if part and part.strip())
 
 
-def main(prompt_file: str = "prompt.json", model: str = "gemma4:e4b") -> int:
+
+def main(prompt_file: str = "prompt.json", model: str = "qwen3:4b") -> int:
     prompts = json.loads(Path(prompt_file).read_text(encoding="utf-8"))
     generator = QwenPageGenerator(model=model, temperature=0.2)
     failures = 0

@@ -124,9 +124,10 @@ REFERENCE PATTERNS (optional examples of past page compositions; they may not fi
 TASK:
 1. Extract the user's distinct requested features, sections, and UI elements into "requirements". Ignore pure styling (colours, fonts, spacing), exact copy wording, accessibility attributes, and responsive breakpoints.
 2. For each requirement, set "covered_by" to the id of the candidate whose description fulfils it, or "none" when no candidate does. A candidate fulfils a requirement only if its description supports that function and its "not_supported" note does not exclude it.
+  - Plain text content (bios, "about me" info, creator claims, hobbies, or skills) does NOT need a custom widget: map personal/brand intros or creator claims to marketing_banners_1 and lists of hobbies, skills, or highlights to marketing_feature_grids_1.
 3. Classify each requirement with "core": true or "core": false:
-   - Set "core": true ONLY for substantive functional features, interactive widgets, or primary content sections (e.g. hero intro, feature/item cards, signup form, login form, task board, FAQ, data table, navigation).
-   - Set "core": false for decorative extras, standalone visual placeholder boxes or product icons/SVGs, specific HTML/DOM IDs or classes, and custom CSS layout or animation rules.
+  - Set "core": true ONLY for substantive functional features, interactive widgets, or primary content sections (e.g. hero intro, feature/item cards, signup form, task board, FAQ, data table, navigation).
+  - Set "core": false for decorative extras, standalone visual placeholder boxes or product icons/SVGs, specific HTML/DOM IDs or classes, and custom CSS layout or animation rules.
 4. Set "can_build": true only if EVERY "core": true requirement has a valid "covered_by" candidate (not "none"). Otherwise set "can_build": false and "page_type": "unsupported". Client-side behaviours described by candidates (validation, counters, filtering, local storage) count as supported; games, simulations, media editors, charting, payments, and real back-ends are not.
 5. If buildable, set "page_type": "landing" (marketing, portfolio, or content website framed by header and footer) or "dashboard" (application workspace framed by a sidebar and built-in top bar). Every covering component must support the chosen "page_type" (do not use "landing"-only components like marketing_headers_1 for a "dashboard" page; dashboard navigation and top bar are covered by application_side_menu_1).
 6. "reasoning" is one short plain sentence."""

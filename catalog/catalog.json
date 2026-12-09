@@ -153,7 +153,7 @@
       "BRAND_NAME": "Brand name exactly as written by the user",
       "NAV_*": "Short (1-2 word) label naming a section of this page, in page order (see page outline); use names the user gave if any; empty string if unused",
       "CTA_PRIMARY": "Short action label for the main button",
-      "CTA_SECONDARY": "Short action label for the secondary button"
+      "CTA_SECONDARY": "Short action label for the secondary button; empty string if unused"
     }
   },
   {
@@ -190,7 +190,7 @@
       "HEADLINE_END": "Closing words of the headline; may be empty",
       "SUBHEADING": "One sentence value proposition or personal introduction",
       "CTA_PRIMARY": "Main button label",
-      "CTA_SECONDARY": "Secondary button label"
+      "CTA_SECONDARY": "Secondary button label; empty string if unused"
     }
   },
   {
@@ -318,35 +318,6 @@
       "COUNTER_LABEL": "Label before the number, such as 'Units in stock:'",
       "INITIAL_COUNT": "Starting number, digits only",
       "BTN_TEXT": "Order button label"
-    }
-  },
-  {
-    "id": "widget_login_form",
-    "category": "interactive",
-    "role": "body",
-    "page_types": [
-      "landing"
-    ],
-    "tags": [
-      "login",
-      "authentication-form",
-      "email",
-      "password"
-    ],
-    "description": "An interactive sign-in form with email and password fields, inline validation messages and a simulated successful sign-in state.",
-    "not_supported": "No registration, password reset, social login or real authentication.",
-    "companions": [
-      "marketing_headers_1",
-      "marketing_footers_1"
-    ],
-    "js": "widget_login_form.js",
-    "slots": [
-      "FORM_TITLE",
-      "BTN_TEXT"
-    ],
-    "slot_hints": {
-      "FORM_TITLE": "Form heading",
-      "BTN_TEXT": "Submit button label"
     }
   },
   {
