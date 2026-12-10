@@ -1,0 +1,4 @@
+{
+  "website_name": "TaskFlow Dashboard",
+  "prompt": "Build a responsive Task Management Dashboard with a sidebar, top navigation, and main content area. Include task cards with titles, priorities, due dates, and status indicators, a project progress section with progress bars, a search bar, category filters, and an \"Add Task\" button.\n\nModern, minimal aesthetic with a light background, consistent color palette, proper spacing, rounded cards and buttons, subtle shadows, and clean typography.\n\nAdd new tasks through a modal form, edit and delete existing tasks, filter by status (All, Active, Completed), search by title, toggle completion, persist tasks in localStorage, and update counters and progress indicators dynamically."
+}

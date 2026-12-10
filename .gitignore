@@ -1,20 +1,5 @@
 .chroma_ui_catalog/
-tests/test_pipeline_regressions.py
-tests/e2e_prompts.json
-tests/assemble_smoke.py
-tests/__pycache__/test_pipeline_regressions.cpython-313.pyc
-tests/__pycache__/run_e2e.cpython-313.pyc
-tests/__pycache__/browser_checks.cpython-313.pyc
-tests/__pycache__/assemble_smoke.cpython-313.pyc
-pipeline/__pycache__/slot_filler.cpython-313.pyc
-pipeline/__pycache__/retriever.cpython-313.pyc
-pipeline/__pycache__/planner.cpython-313.pyc
-pipeline/__pycache__/generator.cpython-313.pyc
-pipeline/__pycache__/assemble.cpython-313.pyc
-output/Valkyrie Robotics.html
-output/TaskFlow Dashboard.html
-output/Task Manager Dashboard.html
-output/My Portfolio.html
-output/ministral/invoicing-signin.html
-output/Aura Light Product Page.html
-/output
+.venv/
+requirements.txt
+.idea/
+__pycache__/

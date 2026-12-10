@@ -1,0 +1,4 @@
+{
+  "website_name": "Task Manager Dashboard",
+  "prompt": "Build a Task Vibe coder task manager dashboard with task cards, a search bar, status/category filters, progress bars, and an Add/Edit Task modal form.\n\nModern and clean design with clear task cards, intuitive filters, and responsive layout.\n\nImplement functionality to add, edit, delete tasks, filter tasks by status/category, update progress bars dynamically, and handle modal form interactions."
+}
